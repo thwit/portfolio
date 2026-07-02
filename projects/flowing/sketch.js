@@ -1,5 +1,5 @@
-// Flow field with Perlin noise and oriented rectangles
-
+// Flow field with Perlin noise and oriented rectangles test
+ 
 let xScale = .001;
 let yScale = .0005;
 let colors;
