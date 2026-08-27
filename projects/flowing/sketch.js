@@ -1,11 +1,11 @@
 // Flow field with Perlin noise and oriented rectangles
 
 let xScale = .001;
-let yScale = .0005;
+let yScale = 1.0005;
 let colors;
-let stepSize = 6;
+let stepSize = 5
 let circleSize = stepSize * 1;
-let randomness = 0.5;
+let randomness = .25;
 
 function setup() {
   createCanvas(1200, 1200);
@@ -30,10 +30,11 @@ function draw() {
   c = colors.pop()
   c.setAlpha(255)
   fill(0,200,0,125)
+  fill(0,0,0,125)
   // fill(c)
   for (let x = 0; x < width; x += stepSize) {
     for (let y = 0; y < height; y += stepSize) {
-      let n1 = noise(x * 0.01, y * 0.05);
+      let n1 = noise(x * 0.01 * random(-.95, .95), y * 0.05 * random(-.95, .95));
       let n2 = noise(x * 0.01 + n1 * 5, y * 0.005 + n1 * 5);
       let n3 = noise(x * 0.01 + n2 * 3, y * 0.005 + n2 * n1 * 3, noise(n2*x*0.1));
       n = map(n3, 0.25, 0.75, 0.5, 1)
@@ -49,7 +50,7 @@ function draw() {
   noiseSeed(int(random(100000)))
   for (let x = 0; x < width; x += stepSize) {
     for (let y = 0; y < height; y += stepSize) {
-      let n1 = noise(x * 0.001, y * 0.05);
+      let n1 = noise(x * 0.001 * random(-.95, .95), y * 0.05 * random(-.95, .95));
       let n2 = noise(x * 0.001 + n1 * 5, y * 0.005 + n1 * 10);
       let n3 = noise(x * 0.01 + n2 * 3, y * 0.0005 + n2 * n1 * 3, noise(n2*x*0.01));
       n = map(n3, 0.25, 0.75, 0.5, 1)
@@ -60,12 +61,12 @@ function draw() {
   }
   c = colors.pop()
   c.setAlpha(100)
-  fill(0,0,255,125)
+  fill(0,0,100,125)
   // fill(c)
   // noiseSeed(int(random(100000)))
   for (let x = 0; x < width; x += stepSize) {
     for (let y = 0; y < height; y += stepSize) {
-      let n1 = noise(x * 0.01, y * 0.05);
+      let n1 = noise(x * 0.01 * random(-.95, .95), y * 0.05 * random(-.95, .95));
       let n2 = noise(x * 0.01 + n1 * 15, y * 0.005 + n1 * 5);
       let n3 = noise(x * 0.01 + n2 * 3, y * 0.005 + n2 * n1 * 3, noise(n2*x*0.1));
       n = map(n3, 0.25, 0.75, 0.5, 1)
