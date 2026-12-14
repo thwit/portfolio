@@ -14,6 +14,19 @@ async function load() {
     works = res.ok ? await res.json() : [];
   } catch { works = []; }
   render();
+  feature();
+}
+
+// One random public work, running live above the grid.
+function feature() {
+  if (!works.length) return;
+  const i = Math.floor(Math.random() * works.length);
+  const w = works[i];
+  $('featureFrame').src = runUrl('', w, 'site');
+  const cap = $('featureCap');
+  cap.textContent = label(w, i);
+  cap.onclick = e => { e.preventDefault(); show(i); };
+  $('feature').hidden = false;
 }
 
 function render() {
