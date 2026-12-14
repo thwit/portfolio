@@ -1,0 +1,59 @@
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+header { display: flex; flex-direction: column; gap: 4px; }
+.name { font-weight: 700; }
+nav { display: flex; gap: 16px; margin-top: 16px; }
+
+hr { margin: 32px 0 24px; }
+hr.first { margin: 24px 0; }
+hr.last { margin: 32px 0 16px; }
+
+section { display: flex; flex-direction: column; gap: 12px; }
+#work { gap: 16px; }
+#about { max-width: 600px; }
+.h { font-weight: 700; }
+.pretty { text-wrap: pretty; }
+.empty { color: var(--muted); }
+footer { color: var(--muted); }
+
+/* Grid size: 180px (small), 260px (medium), 400px (large). */
+.grid {
+  --min: 260px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--min), 1fr));
+  gap: 24px;
+}
+.item { display: flex; flex-direction: column; gap: 6px; cursor: pointer; outline-offset: 4px; }
+.item .frame, .lightbox iframe {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.item img { width: 100%; height: 100%; display: block; object-fit: contain; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.lightbox iframe { width: min(80vh, 90vw); box-sizing: content-box; }
+.caption { text-align: center; text-wrap: pretty; }
+.controls { display: flex; gap: 16px; }
+body.locked { overflow: hidden; }

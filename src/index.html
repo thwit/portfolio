@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thomas Witting</title>
+<meta name="description" content="Generative art, made with code.">
+<link rel="preload" href="fonts/Inconsolata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="name">Thomas Witting</div>
+    <div>Generative art, made with code.</div>
+  </header>
+  <nav>
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <hr class="first">
+
+  <section id="work">
+    <div class="h">Work</div>
+    <div class="empty" id="empty" hidden>No public work yet.</div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <hr>
+
+  <section id="about">
+    <div class="h">About</div>
+    <div class="pretty">I make images with code. I write a set of rules, and the program draws the result.</div>
+    <div class="pretty">Each run is a bit different. I keep the outputs I like best.</div>
+    <div>Tools: JavaScript, p5.js, pen plotter.</div>
+  </section>
+  <hr>
+
+  <section id="contact">
+    <div class="h">Contact</div>
+    <div>Email: <a href="mailto:thomaswitting97@gmail.com">thomaswitting97@gmail.com</a></div>
+    <div>Instagram: <a href="#">@yourname</a></div>
+    <div>Prints available on request.</div>
+  </section>
+  <hr class="last">
+
+  <footer>© 2026</footer>
+</div>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="caption">
+  <iframe id="big" title="Sketch"></iframe>
+  <div class="caption" id="caption"></div>
+  <div class="controls">
+    <button class="btn" id="prev">&lt; Prev</button>
+    <button class="btn" id="close">Close</button>
+    <button class="btn" id="next">Next &gt;</button>
+  </div>
+</div>
+</body>
+</html>

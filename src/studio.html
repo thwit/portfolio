@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio</title>
+<link rel="preload" href="fonts/Inconsolata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="studio.css">
+<script type="module" src="studio.js"></script>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="b">Studio</div>
+    <div class="muted" id="count">Loading…</div>
+    <div class="fill"></div>
+    <div class="muted" id="status"></div>
+    <button class="btn" id="export">Export</button>
+    <button class="btn" id="import">Import</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <a href="/" target="_blank">Open site ↗</a>
+  </div>
+
+  <div class="cols">
+    <div class="list">
+      <div class="list-head"><button class="btn new" id="new">+ New</button></div>
+      <div id="items"></div>
+    </div>
+
+    <div class="editor-col" id="editorCol" hidden>
+      <div class="ed-head">
+        <div class="b ellipsis" id="edTitle"></div>
+        <div class="fill"></div>
+        <label class="check"><input type="checkbox" id="autorun" checked> Auto-run</label>
+        <button class="btn primary run" id="run">Run ⌘↵</button>
+      </div>
+      <div class="editor">
+        <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+        <div class="code-wrap">
+          <pre class="hl" id="hl" aria-hidden="true"></pre>
+          <textarea class="code" id="code" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" aria-label="Sketch code"></textarea>
+        </div>
+      </div>
+      <div class="errbar" id="err" hidden></div>
+      <div class="help">
+        <span>p5.js global mode · seed sets random(), noise() and Math.random()</span>
+        <span>⌘↵ run · Tab indent · ⌘S save</span>
+      </div>
+    </div>
+
+    <div class="side" id="side" hidden>
+      <div class="preview" id="preview"></div>
+      <div class="seed-row">
+        <span class="muted label">Seed</span>
+        <button class="btn sq" id="seedDown">−</button>
+        <input type="number" id="seed" class="seed">
+        <button class="btn sq" id="seedUp">+</button>
+        <button class="btn" id="seedRandom">Random</button>
+        <div class="fill"></div>
+        <button class="btn" id="png" title="Download the current frame as PNG">PNG ↓</button>
+      </div>
+      <hr>
+      <label class="field"><span class="muted">Title</span><input id="title"></label>
+      <div class="pair">
+        <label class="field"><span class="muted">Year</span><input id="year"></label>
+        <label class="field"><span class="muted">p5.js version</span><input id="p5" placeholder="2.1.1" spellcheck="false"></label>
+      </div>
+      <label class="field"><span class="muted">Description</span><textarea id="note" rows="3"></textarea></label>
+      <label class="check"><input type="checkbox" id="public"> Public (shown on site)</label>
+      <hr>
+      <div class="actions">
+        <button class="btn" id="up">↑ Up</button>
+        <button class="btn" id="down">↓ Down</button>
+        <button class="btn" id="dup">Duplicate</button>
+        <button class="btn" id="setThumb" title="Use the current frame as the thumbnail">Set thumb</button>
+        <div class="fill"></div>
+        <button class="btn danger" id="delete">Delete</button>
+      </div>
+    </div>
+
+    <div class="empty-msg muted" id="emptyMsg">Loading…</div>
+  </div>
+</div>
+</body>
+</html>

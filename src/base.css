@@ -1,0 +1,47 @@
+/* Shared tokens and base styles for the site and the Studio. */
+@font-face {
+  font-family: 'Inconsolata';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(fonts/Inconsolata.woff2) format('woff2');
+}
+
+:root {
+  --font: 'Inconsolata', ui-monospace, Menlo, monospace;
+  --ink: #111;
+  --bg: #fafafa;
+  --paper: #fff;
+  --muted: #555;
+  --muted-2: #666;
+  --muted-3: #777;
+  --faint: #aaa;
+  --rule: #ddd;
+  --rule-2: #e5e5e5;
+  --red: oklch(0.5 0.18 25);
+}
+
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+a { color: var(--ink); text-decoration: underline; }
+a:hover { background: var(--ink); color: var(--bg); }
+::selection { background: var(--ink); color: var(--bg); }
+[hidden] { display: none !important; }
+
+hr { border: 0; border-top: 1px solid var(--ink); }
+
+.btn {
+  font: inherit;
+  background: none;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 4px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.btn:hover { background: var(--ink); color: var(--bg); }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.btn.primary:hover { background: var(--bg); color: var(--ink); }
+.btn.danger { border-color: var(--red); color: var(--red); }
+.btn.danger:hover { background: var(--red); color: var(--bg); }

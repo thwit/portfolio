@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Inconsolata';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/Inconsolata.woff2) format('woff2');}
+body{margin:0;background:#fafafa;color:#111;}
+a{color:#111;text-decoration:underline;}
+a:hover{background:#111;color:#fafafa;}
+::selection{background:#111;color:#fafafa;}
+textarea.code::selection{background:rgba(0,0,0,.15);color:transparent;}
+</style>
+</helmet>
+<div style="height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);font-family:'Inconsolata',ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;color:#111;background:#fafafa;">
+  <div style="display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid #111;flex-wrap:wrap;">
+    <div style="font-weight:700;">Studio</div>
+    <div style="color:#666;">{{ countLabel }}</div>
+    <div style="flex:1;"></div>
+    <div style="color:#666;">{{ status }}</div>
+    <button onClick="{{ exportJson }}" style="font:inherit;background:none;border:1px solid #111;padding:3px 10px;cursor:pointer;white-space:nowrap;color:#111;" style-hover="background:#111;color:#fafafa;">Export</button>
+    <button onClick="{{ importJson }}" style="font:inherit;background:none;border:1px solid #111;padding:3px 10px;cursor:pointer;white-space:nowrap;color:#111;" style-hover="background:#111;color:#fafafa;">Import</button>
+    <input type="file" accept=".json,application/json" ref="{{ fileRef }}" onChange="{{ onFile }}" style="display:none;">
+    <a href="Portfolio.dc.html" target="_blank">Open site ↗</a>
+  </div>
+  <div style="display:grid;grid-template-columns:220px minmax(0,1fr) minmax(300px,400px);min-height:0;">
+    <div style="border-right:1px solid #111;overflow:auto;display:flex;flex-direction:column;">
+      <div style="padding:10px 12px;border-bottom:1px solid #111;">
+        <button onClick="{{ newWork }}" style="font:inherit;width:100%;background:none;border:1px solid #111;padding:5px 10px;cursor:pointer;color:#111;" style-hover="background:#111;color:#fafafa;">+ New</button>
+      </div>
+      <sc-for list="{{ items }}" as="it" hint-placeholder-count="6">
+        <div onClick="{{ it.select }}" style="display:flex;gap:10px;align-items:center;padding:8px 12px;cursor:pointer;background:{{ it.bg }};color:{{ it.fg }};border-bottom:1px solid #ddd;">
+          <canvas ref="{{ it.thumbRef }}" width="96" height="96" style="width:40px;height:40px;display:block;border:1px solid #111;background:#fff;flex-shrink:0;"></canvas>
+          <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
+            <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ it.title }}</div>
+            <div style="display:flex;gap:6px;color:{{ it.sub }};">
+              <span>{{ it.year }}</span>
+              <span>·</span>
+              <span onClick="{{ it.togglePub }}" title="Click to toggle" style="text-decoration:underline;cursor:pointer;">{{ it.vis }}</span>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;min-width:0;min-height:0;">
+        <div style="display:flex;align-items:center;gap:12px;padding:8px 12px;">
+          <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ sel.title }}</div>
+          <div style="flex:1;"></div>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;">
+            <input type="checkbox" checked="{{ autorun }}" onChange="{{ toggleAutorun }}" style="margin:0;accent-color:#111;">
+            Auto-run
+          </label>
+          <button onClick="{{ runNow }}" style="font:inherit;background:#111;color:#fafafa;border:1px solid #111;padding:3px 12px;cursor:pointer;white-space:nowrap;" style-hover="background:#fafafa;color:#111;">Run ⌘↵</button>
+        </div>
+        <div style="flex:1;min-height:0;display:flex;border-top:1px solid #111;background:#fff;">
+          <pre ref="{{ gutRef }}" style="margin:0;padding:12px 8px 60px 12px;overflow:hidden;color:#aaa;text-align:right;user-select:none;font:inherit;line-height:20px;min-width:24px;border-right:1px solid #e5e5e5;">{{ lineNums }}</pre>
+          <div style="position:relative;flex:1;min-width:0;">
+            <pre ref="{{ preRef }}" aria-hidden="true" style="position:absolute;inset:0;margin:0;padding:12px 12px 60px;overflow:hidden;white-space:pre;font:inherit;line-height:20px;tab-size:2;pointer-events:none;color:#111;"><sc-for list="{{ tokens }}" as="tk"><span style="color:{{ tk.c }};font-style:{{ tk.i }};">{{ tk.t }}</span></sc-for></pre>
+            <textarea class="code" ref="{{ taRef }}" value="{{ sel.code }}" onChange="{{ onCode }}" onKeyDown="{{ onKeyDown }}" onScroll="{{ onScroll }}" spellCheck="false" wrap="off" autoComplete="off" autoCapitalize="off" style="position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;padding:12px 12px 60px;border:0;outline:none;resize:none;background:transparent;color:transparent;caret-color:#111;white-space:pre;overflow:auto;font:inherit;line-height:20px;tab-size:2;"></textarea>
+          </div>
+        </div>
+        <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:8px 12px;border-top:1px solid #111;background:#fff;color:oklch(0.5 0.18 25);white-space:pre-wrap;">{{ err }}</div>
+        </sc-if>
+        <div style="padding:6px 12px;border-top:1px solid #111;color:#666;display:flex;gap:16px;flex-wrap:wrap;">
+          <span>Available: ctx, size, rand(), noise(x, y), seed</span>
+          <span>⌘↵ run · Tab indent · ⌘S save</span>
+        </div>
+      </div>
+      <div style="border-left:1px solid #111;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px;">
+        <canvas ref="{{ cvRef }}" width="1000" height="1000" style="width:100%;aspect-ratio:1;display:block;border:1px solid #111;background:#fff;"></canvas>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="color:#666;margin-right:4px;">Seed</span>
+          <button onClick="{{ seedDown }}" style="font:inherit;background:none;border:1px solid #111;padding:3px 9px;cursor:pointer;color:#111;" style-hover="background:#111;color:#fafafa;">−</button>
+          <input type="number" value="{{ sel.seed }}" onChange="{{ onSeed }}" style="font:inherit;width:70px;border:1px solid #111;padding:3px 6px;background:#fff;color:#111;box-sizing:border-box;">
+          <button onClick="{{ seedUp }}" style="font:inherit;background:none;border:1px solid #111;padding:3px 9px;cursor:pointer;color:#111;" style-hover="background:#111;color:#fafafa;">+</button>
+          <button onClick="{{ seedRandom }}" style="font:inherit;background:none;border:1px solid #111;padding:3px 10px;cursor:pointer;color:#111;white-space:nowrap;" style-hover="background:#111;color:#fafafa;">Random</button>
+          <div style="flex:1;"></div>
+          <button onClick="{{ download }}" title="Download 2000×2000 PNG" style="font:inherit;background:none;border:1px solid #111;padding:3px 10px;cursor:pointer;color:#111;white-space:nowrap;" style-hover="background:#111;color:#fafafa;">PNG ↓</button>
+        </div>
+        <hr style="border:0;border-top:1px solid #111;margin:2px 0;width:100%;">
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="color:#666;">Title</span>
+          <input value="{{ sel.title }}" onChange="{{ onTitle }}" style="font:inherit;border:1px solid #111;padding:5px 8px;background:#fff;color:#111;box-sizing:border-box;width:100%;">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="color:#666;">Year</span>
+          <input value="{{ sel.year }}" onChange="{{ onYear }}" style="font:inherit;border:1px solid #111;padding:5px 8px;background:#fff;color:#111;box-sizing:border-box;width:100%;">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="color:#666;">Description</span>
+          <textarea value="{{ sel.note }}" onChange="{{ onNote }}" rows="3" style="font:inherit;border:1px solid #111;padding:5px 8px;background:#fff;color:#111;box-sizing:border-box;width:100%;resize:vertical;"></textarea>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" checked="{{ sel.public }}" onChange="{{ togglePub }}" style="margin:0;accent-color:#111;">
+          Public (shown on site)
+        </label>
+        <hr style="border:0;border-top:1px solid #111;margin:2px 0;width:100%;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button onClick="{{ moveUp }}" style="font:inherit;background:none;border:1px solid #111;padding:3px 10px;cursor:pointer;color:#111;white-space:nowrap;" style-hover="background:#111;color:#fafafa;">↑ Up</button>
+          <button onClick="{{ moveDown }}" style="font:inherit;background:none;border:1px solid #111;padding:3px 10px;cursor:pointer;color:#111;white-space:nowrap;" style-hover="background:#111;color:#fafafa;">↓ Down</button>
+          <button onClick="{{ duplicate }}" style="font:inherit;background:none;border:1px solid #111;padding:3px 10px;cursor:pointer;color:#111;white-space:nowrap;" style-hover="background:#111;color:#fafafa;">Duplicate</button>
+          <div style="flex:1;"></div>
+          <button onClick="{{ remove }}" style="font:inherit;background:none;border:1px solid oklch(0.5 0.18 25);padding:3px 10px;cursor:pointer;color:oklch(0.5 0.18 25);white-space:nowrap;" style-hover="background:oklch(0.5 0.18 25);color:#fafafa;">Delete</button>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="grid-column:2 / span 2;padding:24px;color:#666;">{{ emptyMsg }}</div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const INK = '#111', COM = '#8a8a8a', KEY = 'oklch(0.48 0.16 265)', STR = 'oklch(0.48 0.16 150)', NUM = 'oklch(0.5 0.16 40)', APIC = 'oklch(0.48 0.16 320)';
+const KW = new Set('const let var for while do if else return function new of in true false null undefined break continue switch case default typeof'.split(' '));
+const API = new Set('ctx size rand noise seed Math'.split(' '));
+function tokenize(src) {
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+  const out = []; let last = 0, m;
+  const push = (t, c, i) => { if (!t) return; const p = out[out.length - 1]; if (p && p.c === c && p.i === i) p.t += t; else out.push({ t, c, i }); };
+  while ((m = re.exec(src))) {
+    push(src.slice(last, m.index), INK, 'normal');
+    if (m[1]) push(m[1], COM, 'italic');
+    else if (m[2]) push(m[2], STR, 'normal');
+    else if (m[3]) push(m[3], NUM, 'normal');
+    else push(m[4], KW.has(m[4]) ? KEY : API.has(m[4]) ? APIC : INK, 'normal');
+    last = re.lastIndex;
+  }
+  push(src.slice(last) + '\n ', INK, 'normal');
+  return out;
+}
+class Component extends DCLogic {
+  state = { lib: null, works: [], selId: null, err: null, autorun: true, status: '' };
+  thumbs = {}; thumbFns = {};
+  async componentDidMount() {
+    const lib = await import('./works.js');
+    const works = lib.load();
+    this.setState({ lib, works, selId: works[0] ? works[0].id : null, status: 'Saved' }, () => { this.run(); works.forEach(w => this.drawThumb(w.id)); });
+    this.onKey = e => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); this.persistNow(); } };
+    window.addEventListener('keydown', this.onKey);
+  }
+  componentWillUnmount() { window.removeEventListener('keydown', this.onKey); clearTimeout(this.pt); clearTimeout(this.rt); this.persistNow(); }
+  componentDidUpdate() {
+    if (this.pendingSel != null && this.ta) { this.ta.selectionStart = this.ta.selectionEnd = this.pendingSel; this.pendingSel = null; }
+  }
+  sel() { return this.state.works.find(w => w.id === this.state.selId); }
+  update(patch, rerun = 'soon') {
+    this.setState(s => ({ works: s.works.map(w => w.id === s.selId ? { ...w, ...patch } : w), status: 'Saving…' }), () => {
+      this.persist();
+      if (rerun === 'now') this.run(); else if (rerun === 'soon' && this.state.autorun) this.runSoon();
+    });
+  }
+  setWorks(works, selId) {
+    this.setState(s => ({ works, selId: selId === undefined ? s.selId : selId, status: 'Saving…', err: null }), () => { this.persist(); this.run(); });
+  }
+  persist() { clearTimeout(this.pt); this.pt = setTimeout(() => this.persistNow(), 300); }
+  persistNow() { clearTimeout(this.pt); if (!this.state.lib) return; this.state.lib.save(this.state.works); this.setState({ status: 'Saved' }); }
+  runSoon() { clearTimeout(this.rt); this.rt = setTimeout(() => this.run(), 350); }
+  run() {
+    clearTimeout(this.rt);
+    const w = this.sel(), lib = this.state.lib;
+    if (!w || !lib) return;
+    const err = this.cv ? lib.run(w.code, this.cv, w.seed) : null;
+    this.drawThumb(w.id);
+    if (err !== this.state.err) this.setState({ err });
+  }
+  drawThumb(id) {
+    const el = this.thumbs[id], w = this.state.works.find(x => x.id === id), lib = this.state.lib;
+    if (el && w && lib) lib.run(w.code, el, w.seed);
+  }
+  thumbRef(id) {
+    if (!this.thumbFns[id]) this.thumbFns[id] = el => { this.thumbs[id] = el; if (el) this.drawThumb(id); };
+    return this.thumbFns[id];
+  }
+  cvRef = el => { const first = !this.cv && el; this.cv = el; if (first) this.run(); };
+  taRef = el => { this.ta = el; };
+  preRef = el => { this.pre = el; };
+  gutRef = el => { this.gut = el; };
+  fileRef = el => { this.file = el; };
+  onScroll = e => {
+    const t = e.target;
+    if (this.pre) { this.pre.scrollTop = t.scrollTop; this.pre.scrollLeft = t.scrollLeft; }
+    if (this.gut) this.gut.scrollTop = t.scrollTop;
+  };
+  onKeyDown = e => {
+    const ta = e.target, v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+    const put = (text, a, b, caret) => { this.pendingSel = caret; this.update({ code: v.slice(0, a) + text + v.slice(b) }); };
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); this.run(); return; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      if (e.shiftKey) { if (v.startsWith('  ', ls)) put('', ls, ls + 2, Math.max(ls, s - 2)); }
+      else put('  ', s, en, s + 2);
+      return;
+    }
+    if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      const before = v.slice(ls, s);
+      const ind = before.match(/^ */)[0] + (/[{(\[]\s*$/.test(before) ? '  ' : '');
+      put('\n' + ind, s, en, s + 1 + ind.length);
+    }
+  };
+  move(d) {
+    const ws = this.state.works.slice(), i = ws.findIndex(w => w.id === this.state.selId), j = i + d;
+    if (i < 0 || j < 0 || j >= ws.length) return;
+    [ws[i], ws[j]] = [ws[j], ws[i]];
+    this.setWorks(ws);
+  }
+  renderVals() {
+    const { works, selId, lib, err } = this.state;
+    const w = this.sel();
+    const code = w ? w.code : '';
+    const pub = works.filter(x => x.public).length;
+    return {
+      countLabel: lib ? works.length + ' works · ' + pub + ' public' : 'Loading…',
+      status: this.state.status,
+      items: works.map(x => {
+        const on = x.id === selId;
+        return {
+          id: x.id, title: x.title || 'Untitled', year: x.year, vis: x.public ? 'public' : 'hidden',
+          bg: on ? '#111' : 'transparent', fg: on ? '#fafafa' : '#111', sub: on ? '#bbb' : '#777',
+          thumbRef: this.thumbRef(x.id),
+          select: () => this.setState({ selId: x.id, err: null }, () => this.run()),
+          togglePub: e => { e.stopPropagation(); this.setWorks(works.map(y => y.id === x.id ? { ...y, public: !y.public } : y)); },
+        };
+      }),
+      hasSel: !!w, showEmpty: !w,
+      emptyMsg: lib ? 'No works. Click + New.' : 'Loading…',
+      sel: w || { title: '', year: '', note: '', code: '', seed: 1, public: false },
+      tokens: tokenize(code),
+      lineNums: Array.from({ length: code.split('\n').length }, (_, i) => i + 1).join('\n'),
+      hasErr: !!err, err: err || '',
+      autorun: this.state.autorun,
+      toggleAutorun: () => this.setState(s => ({ autorun: !s.autorun })),
+      runNow: () => this.run(),
+      cvRef: this.cvRef, taRef: this.taRef, preRef: this.preRef, gutRef: this.gutRef, fileRef: this.fileRef,
+      onScroll: this.onScroll, onKeyDown: this.onKeyDown,
+      onCode: e => this.update({ code: e.target.value }),
+      onTitle: e => this.update({ title: e.target.value }, 'none'),
+      onYear: e => this.update({ year: e.target.value }, 'none'),
+      onNote: e => this.update({ note: e.target.value }, 'none'),
+      togglePub: () => this.update({ public: !(w && w.public) }, 'none'),
+      onSeed: e => { const n = parseInt(e.target.value, 10); this.update({ seed: Number.isFinite(n) ? n : 0 }, 'now'); },
+      seedUp: () => this.update({ seed: (w.seed || 0) + 1 }, 'now'),
+      seedDown: () => this.update({ seed: (w.seed || 0) - 1 }, 'now'),
+      seedRandom: () => this.update({ seed: Math.floor(Math.random() * 99999) + 1 }, 'now'),
+      download: () => {
+        if (!w || !lib) return;
+        const c = document.createElement('canvas'); c.width = c.height = 2000;
+        lib.run(w.code, c, w.seed);
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = (w.title || 'untitled').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + w.seed + '.png';
+        a.click();
+      },
+      newWork: () => { if (!lib) return; const n = lib.blank(); this.setWorks([n, ...works], n.id); },
+      duplicate: () => {
+        if (!w) return;
+        const i = works.findIndex(x => x.id === w.id), c = { ...w, id: lib.uid(), title: w.title + ' copy', public: false };
+        const ws = works.slice(); ws.splice(i + 1, 0, c); this.setWorks(ws, c.id);
+      },
+      remove: () => {
+        if (!w || !window.confirm('Delete "' + w.title + '"? This cannot be undone.')) return;
+        const i = works.findIndex(x => x.id === w.id), ws = works.filter(x => x.id !== w.id);
+        this.setWorks(ws, ws.length ? ws[Math.min(i, ws.length - 1)].id : null);
+      },
+      moveUp: () => this.move(-1), moveDown: () => this.move(1),
+      exportJson: () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(works, null, 2)], { type: 'application/json' }));
+        a.download = 'works.json'; a.click();
+      },
+      importJson: () => this.file && this.file.click(),
+      onFile: e => {
+        const f = e.target.files && e.target.files[0]; if (!f || !lib) return;
+        f.text().then(t => {
+          try {
+            const ws = lib.normalize(JSON.parse(t));
+            if (!ws.length) throw new Error('No works in file.');
+            if (!window.confirm('Replace all ' + works.length + ' works with ' + ws.length + ' from file?')) return;
+            this.thumbFns = {}; this.thumbs = {};
+            this.setWorks(ws, ws[0].id);
+          } catch (er) { window.alert('Import failed: ' + er.message); }
+        });
+        e.target.value = '';
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>
